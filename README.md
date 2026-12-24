@@ -68,7 +68,7 @@ ai_study_assistant/
 
 ```bash
 git clone https://github.com/Rohama789-blip/AI-Study-Assistant.git
-cd ai_study_assistant
+cd AI-Study-Assistant
 ```
 
 ### 2. Create a Virtual Environment
@@ -111,7 +111,7 @@ Replace the placeholder values with your actual credentials. Create the Chroma C
 If your FastAPI instance is defined as `app` in `main.py`, run:
 
 ```bash
-uvicorn main:app --reload
+uvicorn api:app --reload
 ```
 
 Open your browser:

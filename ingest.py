@@ -60,7 +60,7 @@ for pdf_file in pdf_files:
         if chunk:
             documents.append(chunk)
             metadatas.append({
-                "source": pdf_file
+                "filename": pdf_file, "chunk": len(documents)
             })
             ids.append(
                 f"{pdf_file}_{i}"
