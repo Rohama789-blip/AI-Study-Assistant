@@ -1,161 +1,100 @@
-# 📚 StudySpace — AI Learning Companion
+# StudySpace — AI Learning Workspace
 
-> Your personal AI tutor that helps you understand, summarize, and revise your study materials using Retrieval-Augmented Generation (RAG).
+StudySpace is an AI learning companion that lets students upload PDF chapters and ask questions grounded in their own study material. It uses Retrieval-Augmented Generation (RAG) to retrieve relevant passages from Chroma Cloud and generate student-friendly answers with Groq.
 
-StudySpace is an AI-powered learning companion that allows students to upload PDF chapters and ask questions about their study material. It retrieves relevant information from uploaded documents and uses AI to generate clear, context-based answers.
+## Features
 
-## ✨ Features
+- Upload up to five PDF chapters
+- Extract text and split it into overlapping chunks
+- Semantic retrieval using ChromaDB's built-in embedding function
+- Context-grounded AI answers with source filename and chunk references
+- Document library with indexed document counts
+- Responsive learning workspace with drag-and-drop upload
+- FastAPI backend and a lightweight HTML/CSS/JavaScript frontend
 
-- 📄 **PDF Upload:** Upload up to 5 PDF chapters.
-- 🔍 **Semantic Search:** Retrieve relevant passages using vector embeddings.
-- 🤖 **AI Question Answering:** Ask questions about your uploaded study materials.
-- 🧠 **RAG Pipeline:** Generate answers using retrieved document context.
-- 📝 **Study Assistance:** Summarize main ideas, explain key concepts, and create revision notes.
-- 📚 **Document Library:** Manage your uploaded learning material.
-- ⚡ **FastAPI Backend:** Serve application functionality through API endpoints.
-- 🎨 **Interactive UI:** Clean workspace designed for a better learning experience.
+## Tech stack
 
-## 🛠️ Tech Stack
+- Python, FastAPI, Uvicorn
+- ChromaDB Cloud
+- Groq API
+- PyPDF
+- HTML, CSS, JavaScript
 
-| Technology | Purpose |
-|---|---|
-| Python | Core application logic |
-| FastAPI | Backend API |
-| ChromaDB | Vector database |
-| Sentence Transformers | Text embeddings |
-| Groq | AI-powered responses |
-| HTML & CSS | User interface |
-| JavaScript | Frontend interactions |
-| PyPDF | PDF text extraction |
+## Run locally
 
-## 🏗️ How It Works
+1. Clone the repository:
 
-StudySpace follows a Retrieval-Augmented Generation (RAG) workflow:
+   ```bash
+   git clone https://github.com/Rohama789-blip/AI-Study-Assistant.git
+   cd AI-Study-Assistant
+   ```
 
-1. **Upload:** Upload PDF chapters through the web interface.
-2. **Extract:** Extract text from the uploaded PDFs.
-3. **Chunk:** Split the extracted text into smaller sections.
-4. **Embed:** Convert text chunks into vector embeddings using Sentence Transformers.
-5. **Index:** Store the embeddings in ChromaDB.
-6. **Retrieve:** Search for relevant chunks when a user asks a question.
-7. **Generate:** Use Groq to generate an answer based on the retrieved context.
+2. Create and activate a virtual environment:
 
-## 📂 Project Structure
+   ```bash
+   python -m venv .venv
+   # Windows
+   .venv\Scripts\activate
+   # macOS / Linux
+   source .venv/bin/activate
+   ```
 
-```text
-ai_study_assistant/
-├── main.py
-├── backend/
-│   ├── pdf_processor.py
-│   └── rag.py
-├── templates/
-│   └── index.html
-├── static/
-│   ├── style.css
-│   └── script.js
-├── uploaded_pdfs/
-├── requirements.txt
-├── .env
-├── .gitignore
-└── README.md
-```
+3. Install dependencies:
 
-*Note: Adjust the project structure above to match the actual files in your repository.*
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-## 🚀 Getting Started
+4. Copy `.env.example` to `.env` and configure your credentials:
 
-### 1. Clone the Repository
+   ```env
+   GROQ_API_KEY=your_groq_api_key
+   GROQ_MODEL=openai/gpt-oss-120b
+   CHROMA_API_KEY=your_chroma_api_key
+   CHROMA_TENANT=your_chroma_tenant_id
+   CHROMA_DATABASE=study-assistant
+   ```
 
-```bash
-git clone https://github.com/Rohama789-blip/AI-Study-Assistant.git
-cd AI-Study-Assistant
-```
+5. Start the application:
 
-### 2. Create a Virtual Environment
+   ```bash
+   uvicorn api:app --reload
+   ```
 
-```bash
-python -m venv venv
-```
+6. Open http://127.0.0.1:8000.
 
-Activate it on Windows:
+## Deploy on Render
 
-```bash
-venv\Scripts\activate
-```
+A Render Blueprint is included in `render.yaml`.
 
-### 3. Install Dependencies
+1. Push this repository to GitHub.
+2. In Render, choose **New → Blueprint** and select this repository.
+3. Render reads `render.yaml` and creates the web service.
+4. In the service's Environment settings, add the secret values for:
+   - `GROQ_API_KEY`
+   - `CHROMA_API_KEY`
+   - `CHROMA_TENANT`
+5. Keep `GROQ_MODEL` and `CHROMA_DATABASE` at their configured defaults, or change them to match your setup.
+6. Deploy and wait for the `/health` check to pass.
 
-```bash
-pip install -r requirements.txt
-```
+The free Render instance may sleep when idle and can have limited memory/CPU. First-time embedding setup may take longer than later requests. Uploaded PDFs are indexed in Chroma Cloud; the local upload folder is temporary.
 
-### 4. Configure Environment Variables
+## API endpoints
 
-Create a `.env` file in the project root directory.
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | Serve the StudySpace interface |
+| GET | `/health` | Health and index statistics |
+| GET | `/documents` | List indexed PDF documents |
+| POST | `/upload` | Upload and index PDF files |
+| POST | `/ask` | Ask a question against indexed material |
+| DELETE | `/documents` | Remove all indexed document chunks |
 
-Add your actual API credentials:
+## Notes
 
-```dotenv
-GROQ_API_KEY=your_groq_api_key
-CHROMA_API_KEY=your_chroma_api_key
-CHROMA_TENANT=your_chroma_tenant_id
-CHROMA_DATABASE=study-assistant
-```
-
-Replace the placeholder values with your actual credentials. Create the Chroma Cloud database if required by your configuration.
-
-**Security:** Never commit your `.env` file or expose API keys in your source code.
-
-### 5. Run the Application
-
-If your FastAPI instance is defined as `app` in `main.py`, run:
-
-```bash
-uvicorn api:app --reload
-```
-
-Open your browser:
-
-**http://127.0.0.1:8000**
-
-## 💡 Example Questions
-
-After uploading your PDF chapters, try asking:
-
-- Summarize the main ideas of this chapter.
-- Explain the key concepts in simple language.
-- Create revision notes from this material.
-- What are the most important topics in this chapter?
-- Explain a particular concept discussed in the uploaded PDF.
-
-## 🔐 Environment Variables
-
-| Variable | Description |
-|---|---|
-| `GROQ_API_KEY` | API key for Groq AI |
-| `CHROMA_API_KEY` | Chroma Cloud API key |
-| `CHROMA_TENANT` | Chroma Cloud tenant identifier |
-| `CHROMA_DATABASE` | Chroma database name |
-
-Keep all credentials private and configure them through environment variables.
-
-## 🔮 Future Improvements
-
-- Automatic flashcard generation
-- Practice quizzes based on uploaded chapters
-- PDF source references in AI responses
-- Persistent chat history
-- Improved document management
-- Deployment for online access
-
-## 🎯 Project Goal
-
-The goal of StudySpace is to make learning more interactive and accessible by helping students understand their own study materials with the assistance of AI.
-
-## 👩‍💻 Contributing
-
-Contributions, suggestions, and bug reports are welcome. Feel free to open an issue or submit a pull request.
+- Only text-based PDFs are supported; scanned PDFs require OCR before upload.
+- Keep API credentials in environment variables. Never commit your `.env` file.
+- Chroma Cloud credentials and a Groq API key are required for the full application.
 
 ---
-
-**Built with ❤️ using FastAPI, ChromaDB, Sentence Transformers, and Groq.**
+Built with FastAPI, ChromaDB and Groq.
