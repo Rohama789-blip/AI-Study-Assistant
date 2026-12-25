@@ -10,7 +10,6 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 import chromadb
-from sentence_transformers import SentenceTransformer
 from pypdf import PdfReader
 from groq import Groq
 
@@ -44,20 +43,6 @@ app.mount(
 # ============================================================
 # EMBEDDING MODEL
 # ============================================================
-
-embedding_model = None
-
-
-def get_embedder():
-    global embedding_model
-
-    if embedding_model is None:
-        embedding_model = SentenceTransformer(
-            "all-MiniLM-L6-v2"
-        )
-
-    return embedding_model
-
 
 # ============================================================
 # CHROMADB CLOUD
@@ -334,12 +319,6 @@ async def upload_pdfs(
                     ids=old["ids"]
                 )
 
-            # Create embeddings
-            vectors = get_embedder().encode(
-                chunks,
-                normalize_embeddings=True
-            ).tolist()
-
             # Create IDs
             ids = [
                 f"{uuid.uuid4().hex}_{i}"
@@ -359,7 +338,6 @@ async def upload_pdfs(
             collection.add(
                 ids=ids,
                 documents=chunks,
-                embeddings=vectors,
                 metadatas=metadatas
             )
 
@@ -432,14 +410,9 @@ def ask(
         )
 
     # Create question embedding
-    query_vector = get_embedder().encode(
-        [question],
-        normalize_embeddings=True
-    ).tolist()[0]
-
-    # Search Chroma Cloud
+    # Chroma's built-in embedding function creates the query vector.
     matches = collection.query(
-        query_embeddings=[query_vector],
+        query_texts=[question],
         n_results=min(
             4,
             collection.count()
