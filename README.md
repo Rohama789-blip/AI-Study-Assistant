@@ -63,7 +63,11 @@ StudySpace is an AI learning companion that lets students upload PDF chapters an
 
 6. Open http://127.0.0.1:8000.
 
-## Deploy on Render
+## Deployment architecture
+
+The frontend is hosted on Vercel and the FastAPI API is hosted on Render. The frontend reads `window.STUDYSPACE_API_URL` (set in `static/index.html`) as the backend base URL. The FastAPI service enables CORS for the separate frontend origin.
+
+## Deploy backend on Render
 
 A Render Blueprint is included in `render.yaml`.
 
