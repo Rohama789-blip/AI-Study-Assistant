@@ -11,3 +11,11 @@ uploadBtn.addEventListener("click",async()=>{if(!chosen.length)return;uploadBtn.
 askForm.addEventListener("submit",async e=>{e.preventDefault();let q=question.value.trim();if(!q)return;askBtn.disabled=true;askBtn.textContent="Thinking...";message(askMessage,"Finding relevant passages in your chapters...");answerWrap.classList.add("hidden");try{let r=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q})}),d=await r.json();if(!r.ok)throw Error(d.detail||"Request failed");answer.textContent=d.answer||"No answer received.";sources.innerHTML="";(d.sources||[]).forEach(s=>{let chip=document.createElement("span");chip.className="source-chip";chip.textContent=`${s.filename} · chunk ${s.chunk}`;sources.appendChild(chip)});answerWrap.classList.remove("hidden");message(askMessage,"")}catch(err){message(askMessage,err.message,true)}finally{askBtn.disabled=false;askBtn.innerHTML='Ask AI <span>✦</span>'}});
 document.querySelectorAll(".suggestion").forEach(b=>b.addEventListener("click",()=>{question.value=b.textContent;question.focus()}));document.getElementById("copyBtn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(answer.textContent);document.getElementById("copyBtn").textContent="Copied!"}catch(e){document.getElementById("copyBtn").textContent="Copy unavailable"}});
 checkHealth();loadDocs();
+
+/* Keyboard support for the upload dropzone. */
+dropzone.addEventListener("keydown",event=>{
+  if(event.key==="Enter"||event.key===" "){
+    event.preventDefault();
+    fileInput.click();
+  }
+});
