@@ -5,6 +5,7 @@ from typing import List
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -29,6 +30,15 @@ DATA_DIR.mkdir(exist_ok=True)
 app = FastAPI(
     title="AI Study Assistant using RAG",
     version="1.0.0"
+)
+
+# Allow the separately hosted Vercel frontend to call this API.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 
